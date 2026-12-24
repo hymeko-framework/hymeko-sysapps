@@ -1,5 +1,11 @@
 # HyMeKo SysApps
 
+**[Kanshi for Windows](kanshi/README.md)** is a native Rust process monitor.
+It samples Windows counters, tracks CPU and memory, displays process trees,
+and runs HyMeKo patterns on a local snapshot.
+
+## The interactive book
+
 **Which busy process deserves a closer look?** An indexer uses 1.35 CPU
 cores and reports progress. An encoder uses 0.92 cores and stays silent.
 A HyMeKo pattern finds the encoder, its launcher and the affected export job.

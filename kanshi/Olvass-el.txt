@@ -1,0 +1,29 @@
+KANSHI    /    HyMeKo SysApps    /    Windows x64
+
+Indítsd el a Kanshi.exe fájlt. Az EN gomb angolra vált.
+A program nem módosítja a Windows beállításait.
+
+Folyamatok
+A fejléc rendezi a listát. A Név szerint gomb az azonos nevű folyamatok
+terhelését összesíti. A csoportra kattintva megjelennek a tagjai.
+Egy sorra kattintva láthatod az elérési utat és a részletes mérőszámokat.
+A Bezárás kérése lehetőséget ad a programnak a mentésre.
+A kényszerített leállításkor a nem mentett adatok elveszhetnek.
+
+Folyamatfa
+A szülőfolyamat melletti jellel összecsukható vagy kinyitható az ág.
+
+Teljesítmény
+Magonkénti grafikon az utolsó 60 másodpercről. A CPU az összes logikai
+processzorra vetített időarány. A folyamatok I/O-adata az olvasott és írt
+bájtokat mutatja, beleértve a gyorsítótárazott műveleteket is.
+
+HyMeKo
+A Lekérdezés gomb az aktuális mintából helyben állít elő gráfot.
+A CPU-minta azok közül a folyamatok közül választ, amelyek szülője is
+ismert. A negyed magnál nagyobb terhelés önmagában nem jelent hibát.
+
+Ctrl+F   Keresés a folyamatlistán
+Szóköz   Kijelzés szüneteltetése vagy folytatása
+F5       Új minta
+Esc      Keresés és kijelölés törlése
