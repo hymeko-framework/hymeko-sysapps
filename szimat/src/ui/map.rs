@@ -46,36 +46,96 @@ fn partition(items: &[(Option<Id>, u64)], r: Rect, tiles: &mut Vec<Rect>) {
     partition(&items[cut..], b, tiles);
 }
 
-impl Browser {
-    pub(super) fn treemap(&mut self, ui: &mut Ui, r: Rect) -> Option<Id> {
-        label(ui, at(r, 0., 15.), "Területtérkép", 16., TEXT);
-        value(
-            ui,
-            at(r, r.width(), 15.),
-            if self.logical { "LOGIKAI" } else { "FOGLALT" },
-            12.,
-            DIM,
-        );
-        let mut items = Vec::new();
-        let mut extra = 0u64;
-        let total = self.tree.nodes[self.root].size(self.logical);
-        for &id in &self.children {
-            let bytes = self.tree.nodes[id].size(self.logical);
-            if bytes == 0 {
-                break;
-            }
-            if items.len() < 16 && share(bytes, total) >= 0.009 {
-                items.push((Some(id), bytes));
-            } else {
-                extra = extra.saturating_add(bytes);
+#[derive(Default)]
+pub(super) struct FolderMap {
+    key: Option<(Id, bool)>,
+    items: Vec<(Option<Id>, u64)>,
+}
+
+impl FolderMap {
+    fn update(&mut self, tree: &Tree, folder: Id, logical: bool) {
+        if self.key == Some((folder, logical)) {
+            return;
+        }
+        self.key = Some((folder, logical));
+        self.items.clear();
+        let total = tree.nodes[folder].size(logical);
+        // Only sort entries large enough for a tile. The list and scroll
+        // position stay independent of the preview.
+        for id in tree.nodes[folder].children() {
+            let size = tree.nodes[id].size(logical);
+            if size > 0 && share(size, total) >= 0.009 {
+                self.items.push((Some(id), size));
             }
         }
+        self.items
+            .sort_unstable_by_key(|&(id, size)| (std::cmp::Reverse(size), id));
+        self.items.truncate(16);
+        let extra = self
+            .items
+            .iter()
+            .fold(total, |rest, (_, size)| rest.saturating_sub(*size));
         if extra > 0 {
-            items.push((None, extra));
+            self.items.push((None, extra));
         }
+    }
+}
+
+impl Browser {
+    pub(super) fn mapped_folder(&self) -> Id {
+        let picked = &self.tree.nodes[self.picked];
+        if picked.folder() {
+            self.picked
+        } else {
+            picked.parent
+        }
+    }
+
+    pub(super) fn treemap(&mut self, ui: &mut Ui, r: Rect) -> Option<Id> {
+        let mut folder = self.mapped_folder();
+        if folder != self.root
+            && button(
+                ui,
+                box_at(r, r.width() - 95., 0., 95., 31.),
+                "Alapnézet",
+                false,
+            )
+        {
+            self.picked = self.root;
+            folder = self.root;
+        }
+        let title = box_at(r, 0., 0., r.width() - 100., 31.);
+        if folder == self.root {
+            clipped(ui, title, "Területtérkép", 16., TEXT);
+            value(
+                ui,
+                at(r, r.width(), 15.),
+                if self.logical { "LOGIKAI" } else { "FOGLALT" },
+                12.,
+                DIM,
+            );
+        } else {
+            clipped(
+                ui,
+                title,
+                format!(
+                    "Területtérkép · {}",
+                    self.tree.nodes[folder].name.to_string_lossy()
+                ),
+                15.,
+                MINT,
+            );
+            ui.interact(title, ui.id().with("preview-folder"), Sense::hover())
+                .on_hover_ui(|ui| {
+                    ui.label(self.tree.path(folder).display().to_string());
+                });
+        }
+        self.map.update(&self.tree, folder, self.logical);
+        let items = &self.map.items;
+        let total = self.tree.nodes[folder].size(self.logical);
         let mut tiles = vec![];
         let chart = box_at(r, 0., 39., r.width(), r.height() - 43.);
-        partition(&items, chart, &mut tiles);
+        partition(items, chart, &mut tiles);
         if items.is_empty() {
             label(ui, at(chart, 10., 35.), "Nincs mérhető méret", 15., DIM);
         }
@@ -89,7 +149,7 @@ impl Browser {
                 || "További elemek".into(),
                 |x| self.tree.nodes[x].name.to_string_lossy(),
             );
-            let response = ui.interact(area, ui.id().with(("map", id)), Sense::click());
+            let response = ui.interact(area, ui.id().with(("map", folder, id)), Sense::click());
             let selected = id == Some(self.picked) || id.is_some() && self.hovered == id;
             let color = if id.is_none() {
                 RULE

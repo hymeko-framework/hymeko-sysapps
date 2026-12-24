@@ -13,8 +13,8 @@ worker thread and can be cancelled. No elevation or network service is required.
 
 | Control | Action |
 | --- | --- |
-| Mappafa | Expand a directory with its arrow. Double-click to focus it. |
-| Területtérkép | Click a large rectangle to enter a folder or select a file. Small entries share a tile. |
+| Mappafa | Single-click a folder to preview its contents in the treemap while preserving the tree. The arrow expands the row. Double-click to enter the folder. |
+| Területtérkép | Click a rectangle to enter a folder or select a file. Small entries share a tile. **Alapnézet** returns the map to the current tree root. |
 | Nagy fájlok | List up to 1000 of the largest files below the current directory. |
 | Ctrl+F, Enter | Search filenames throughout the current branch. Show up to 1000 results, largest first. |
 | Kihagyott | Inspect skipped links and inaccessible folders. |

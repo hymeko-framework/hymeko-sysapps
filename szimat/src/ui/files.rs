@@ -6,6 +6,8 @@ impl Browser {
             self.query.clear();
             self.page = Page::Tree;
             self.rebuild(ctx, true);
+        } else if self.mapped_folder() != self.root {
+            self.picked = self.root;
         } else if let Some(id) = self.history.pop() {
             self.enter(ctx, id, false)
         } else {
@@ -449,5 +451,20 @@ mod tests {
         assert_eq!(b.rows, [(2, 0)]);
         click(&mut b, pos2(58., 117.));
         assert_eq!(b.root, 0);
+
+        // A single row click changes only the preview. The same rectangle
+        // now selects the child file instead of navigating into the folder.
+        click(&mut b, pos2(33., 330.));
+        click(&mut b, pos2(147., 330.));
+        assert_eq!(b.mapped_folder(), 1);
+        assert_eq!(b.root, 0);
+        assert_eq!(b.rows, [(1, 0), (2, 1)]);
+        click(&mut b, pos2(900., 400.));
+        assert_eq!(b.picked, 2);
+        assert_eq!(b.mapped_folder(), 1);
+        assert_eq!(b.root, 0);
+        click(&mut b, pos2(1165., 251.));
+        assert_eq!(b.mapped_folder(), 0);
+        assert_eq!(b.rows, [(1, 0), (2, 1)]);
     }
 }

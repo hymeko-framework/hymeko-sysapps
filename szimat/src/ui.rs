@@ -126,7 +126,7 @@ struct Browser {
     picked: Id,
     opened: HashSet<Id>,
     rows: Vec<(Id, usize)>,
-    children: Vec<Id>,
+    map: map::FolderMap,
     logical: bool,
     page: Page,
     query: String,
@@ -143,7 +143,7 @@ impl Browser {
             picked: 0,
             opened: HashSet::new(),
             rows: vec![],
-            children: vec![],
+            map: map::FolderMap::default(),
             logical: false,
             page: Page::Tree,
             query: String::new(),
@@ -172,10 +172,15 @@ impl Browser {
     fn rebuild(&mut self, ctx: &Context, reset: bool) {
         self.pending = None;
         self.reset_scroll = reset;
-        self.children = self.tree.sorted(self.root, self.logical);
         self.rows.clear();
         if self.page == Page::Tree {
-            let mut work: Vec<_> = self.children.iter().rev().map(|&id| (id, 0)).collect();
+            let mut work: Vec<_> = self
+                .tree
+                .sorted(self.root, self.logical)
+                .into_iter()
+                .rev()
+                .map(|id| (id, 0))
+                .collect();
             while let Some((id, level)) = work.pop() {
                 self.rows.push((id, level));
                 if self.opened.contains(&id) {
