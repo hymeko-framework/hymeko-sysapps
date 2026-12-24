@@ -4,6 +4,9 @@
 It samples Windows counters, tracks CPU and memory, displays process trees,
 and runs HyMeKo patterns on a local snapshot.
 
+**[Szimat for Windows](szimat/README.md)** explores disk usage with an
+expandable folder tree, a proportional treemap and a largest-files search.
+
 ## The interactive book
 
 **Which busy process deserves a closer look?** An indexer uses 1.35 CPU
