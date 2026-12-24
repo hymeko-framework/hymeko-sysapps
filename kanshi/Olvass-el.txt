@@ -18,6 +18,21 @@ Magonkénti grafikon az utolsó 60 másodpercről. A CPU az összes logikai
 processzorra vetített időarány. A folyamatok I/O-adata az olvasott és írt
 bájtokat mutatja, beleértve a gyorsítótárazott műveleteket is.
 
+Magok
+Minden logikai CPU vagy GPU-motor saját körcikket kap egyetlen diagramon.
+Az egérrel a hozzá tartozó oszlopot is kiemelheted. GPU-nál középen
+a legterheltebb motor értéke látható.
+
+Adatlap
+Helyi fájlleírás és verzióadatok. A Saját fejlesztésként jelölöm gombbal
+helyi megjegyzést menthetsz, és letilthatod a fájl külső keresését.
+A Leírások keresése gomb a kijelzett fájlnevet elküldi a File.net és a
+Neuber webhelyére. A névegyezés önmagában nem biztonsági minősítés.
+
+Rendszer
+Windows, CPU, memória, alaplap, BIOS, GPU-k és helyi kötetek adatai.
+Az Újraolvasás gomb a rendszeradatokat és a szabad helyet frissíti.
+
 HyMeKo
 A Lekérdezés gomb az aktuális mintából helyben állít elő gráfot.
 A CPU-minta azok közül a folyamatok közül választ, amelyek szülője is

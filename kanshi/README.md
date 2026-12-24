@@ -61,8 +61,40 @@ for a model with job-specific progress evidence.
   Microsoft may change that interface. The UI flags errors and stale samples.
   This version targets a single Windows processor group.
 
-This first edition does not manage services, startup programs, users, GPU
-engines or network interfaces.
+## Additional views
+
+**Units** shows a horizontal bar and a radial sector for every logical CPU.
+Equal angles represent the individual units. Radial length encodes each
+unit's own utilization from 0 to 100%. Hovering links the two views. The
+centre gives overall CPU utilization or the busiest engine on a GPU.
+
+On Windows with WDDM counters, choose an adapter to inspect its GPU engines.
+Kanshi groups process counters by adapter LUID, physical device and engine
+ID. These counters describe [scheduled GPU engines](https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/).
+They cannot distinguish individual shader or CUDA cores. Leaving Units
+releases the GPU sampler. The original Performance history remains available.
+
+**System** reads the OS build, firmware and board description, processor
+topology, installed RAM, graphics memory and fixed drive capacities locally.
+Use Refresh to read hardware and free space again.
+
+**App info** displays the selected executable's version resource when
+available. Mark local development tools and edit their descriptions here.
+The per-user catalog in `%LOCALAPPDATA%\HyMeKo\Kanshi\local-apps.tsv` is
+keyed by executable path. Automatic project-path hints and local entries
+disable web lookup. Mark any other private tools before using external lookup.
+
+Only **Look up descriptions** requests a public catalog entry. It sends
+the displayed executable basename in HTTPS requests to
+[File.net](https://www.file.net/) and [Neuber](https://www.neuber.com/taskmanager/process/).
+The requests omit local paths, command lines, notes and file contents.
+The sites receive normal connection metadata, including your IP address.
+The sources may be unavailable or describe a different file of the same name.
+An excerpt or version resource does not verify a signature or establish safety.
+
+Use the tabs within a single running instance to switch views. For a direct
+start, use one of `--cores`, `--gpu 0`, `--info` or `--system` as the first argument.
+Service management, startup programs and network interfaces are outside this edition.
 
 ## Build and test
 
@@ -83,3 +115,7 @@ its exit status.
 ```powershell
 cargo test --release --locked -- --ignored --exact platform::tests::guard_pid_reuse_before_ending_own_child
 ```
+
+The other opt-in tests require GPU counters or network access. The live
+catalog test uses the fixed public filename `dwm.exe`. No local process
+list is sent.

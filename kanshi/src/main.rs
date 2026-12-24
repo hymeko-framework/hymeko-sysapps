@@ -1,4 +1,6 @@
 #![windows_subsystem = "windows"]
+mod apps;
+mod gpu;
 mod monitor;
 mod patterns;
 mod platform;

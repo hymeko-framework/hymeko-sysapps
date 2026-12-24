@@ -8,9 +8,12 @@ use std::sync::{Arc, mpsc};
 use std::time::Duration;
 
 mod charts;
+mod config;
+mod info;
 mod table;
 #[cfg(test)]
 mod tests;
+mod units;
 
 const BG: Color32 = Color32::from_rgb(12, 18, 26);
 const PANEL: Color32 = Color32::from_rgb(21, 31, 43);
@@ -30,6 +33,9 @@ enum Page {
     Tree,
     Load,
     Pattern,
+    Units,
+    Info,
+    System,
 }
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Column {
@@ -79,6 +85,9 @@ struct App {
     analysis: Option<patterns::Analysis>,
     pending: Option<mpsc::Receiver<patterns::Analysis>>,
     rule: String,
+    units: units::Units,
+    info: info::Info,
+    config: config::Panel,
 }
 
 fn point(r: Rect, x: f32, y: f32) -> Pos2 {
@@ -173,7 +182,12 @@ impl App {
             error: None,
             period,
             frozen: false,
-            page: Page::List,
+            page: match std::env::args().nth(1).as_deref() {
+                Some("--cores" | "--gpu") => Page::Units,
+                Some("--info") => Page::Info,
+                Some("--system") => Page::System,
+                _ => Page::List,
+            },
             english: std::env::args().any(|a| a == "--en"),
             search: String::new(),
             grouped: false,
@@ -186,6 +200,9 @@ impl App {
             analysis: None,
             pending: None,
             rule: patterns::BUSY.into(),
+            units: units::Units::new(),
+            info: info::Info::default(),
+            config: config::Panel::default(),
         }
     }
     fn tr<'a>(&self, hu: &'a str, en: &'a str) -> &'a str {
@@ -280,14 +297,31 @@ impl App {
             points.map(|(x, y)| point(logo, x, y)).to_vec(),
             Stroke::new(2., BG),
         ));
-        text(ui, point(r, 43., 21.), "KANSHI", 20., TEXT);
-        let mut x = 158.;
-        for (page, name, width) in [
+        let mut x = if w < 992. {
+            42.
+        } else {
+            text(ui, point(r, 43., 21.), "KANSHI", 20., TEXT);
+            158.
+        };
+        let wide = [
             (Page::List, self.tr("Folyamatok", "Processes"), 106.),
             (Page::Tree, self.tr("Folyamatfa", "Process tree"), 110.),
             (Page::Load, self.tr("Teljesítmény", "Performance"), 115.),
             (Page::Pattern, "HyMeKo", 94.),
-        ] {
+            (Page::Units, self.tr("Magok", "Units"), 83.),
+            (Page::Info, self.tr("Adatlap", "App info"), 79.),
+            (Page::System, self.tr("Rendszer", "System"), 86.),
+        ];
+        let compact = [
+            (Page::List, self.tr("Lista", "List"), 57.),
+            (Page::Tree, self.tr("Fa", "Tree"), 48.),
+            (Page::Load, self.tr("Grafikon", "Charts"), 82.),
+            (Page::Pattern, "HyMeKo", 82.),
+            (Page::Units, self.tr("Magok", "Units"), 70.),
+            (Page::Info, self.tr("Adatlap", "App info"), 77.),
+            (Page::System, self.tr("Rendszer", "System"), 78.),
+        ];
+        for (page, name, width) in if w < 1140. { compact } else { wide } {
             if key(ui, rect(r, x, 5., width, 34.), name, self.page == page) {
                 self.page = page;
             }
@@ -535,10 +569,16 @@ impl App {
         let w = r.width();
         self.metrics(ui, rect(r, 0., 59., w, 106.), &data);
         let body = rect(r, 0., 183., w, r.height() - 218.);
+        if self.page != Page::Units {
+            self.units.stop();
+        }
         match self.page {
             Page::List | Page::Tree => self.process_table(ui, body, &data),
             Page::Load => self.performance(ui, body, &data),
             Page::Pattern => self.pattern_page(ui, body, &data),
+            Page::Units => self.units.draw(ui, body, &data, self.english, self.frozen),
+            Page::Info => self.info_page(ui, body, &data),
+            Page::System => self.config.draw(ui, body, &data, self.english),
         }
         let y = r.height() - 8.;
         ui.painter()

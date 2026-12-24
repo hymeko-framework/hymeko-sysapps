@@ -51,6 +51,10 @@ fn process_controls_and_views_work_on_real_data() {
     assert!(app.page == Page::Load);
     click(&ctx, &mut app, 552., 38.);
     assert!(app.page == Page::Pattern);
+    click(&ctx, &mut app, 663., 39.);
+    assert!(app.page == Page::Units);
+    click(&ctx, &mut app, 775., 39.);
+    assert!(app.page == Page::Info);
     click(&ctx, &mut app, 1025., 39.);
     assert!(app.frozen);
     click(&ctx, &mut app, 1025., 39.);

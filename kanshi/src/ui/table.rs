@@ -430,6 +430,9 @@ impl App {
                 .show(ui, |ui| {
                     ui.set_width(info.width() - 9.);
                     ui.add(Label::new(RichText::new(&p.name).size(18.).strong()).wrap());
+                    if ui.button(self.tr("Alkalmazásinfó…", "App info…")).clicked() {
+                        self.page = Page::Info;
+                    }
                     let parent = data
                         .parent(p)
                         .map_or_else(|| "—".into(), |q| format!("{}  ({})", q.name, q.id.pid));
