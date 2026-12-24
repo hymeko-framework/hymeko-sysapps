@@ -1,0 +1,10 @@
+query {}
+cpu {}
+^@parent <spawn> { (+ ?launcher, - ?process); }
+^@window <sample> {
+    cpu_ms ?busy; wall_ms ?elapsed;
+    (+ ?process, + cpu, - ?job);
+}
+!^@signal <progress> { (+ window); }
+?cores = (?busy / ?elapsed);
+^check (?cores > 0.8);

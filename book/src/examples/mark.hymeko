@@ -1,0 +1,10 @@
+rule {}
+cpu {}
+^@window <sample> {
+    cpu_ms ?busy; wall_ms ?elapsed;
+    (+ ?process, + cpu, - ?job);
+}
+!^@signal <progress> { (+ window); }
+?cores = (?busy / ?elapsed);
+^check (?cores > 0.8);
+@case_file <inspect> { (+ ?process, - ?job); }

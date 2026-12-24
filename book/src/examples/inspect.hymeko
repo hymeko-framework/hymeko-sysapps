@@ -1,0 +1,2 @@
+query {}
+^@flag <inspect> { (+ ?process, - ?job); }

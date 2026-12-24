@@ -1,0 +1,18 @@
+[book]
+title = "HyMeKo SysApps"
+authors = ["HyMeKo"]
+language = "en"
+src = "src"
+
+[build]
+build-dir = "../site"
+
+[output.html]
+default-theme = "navy"
+preferred-dark-theme = "navy"
+git-repository-url = "https://github.com/hymeko-framework/hymeko-sysapps"
+additional-css = ["theme/lab.css"]
+additional-js = ["theme/lab.js"]
+
+[output.html.print]
+enable = false

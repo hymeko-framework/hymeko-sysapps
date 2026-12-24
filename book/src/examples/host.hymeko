@@ -1,0 +1,22 @@
+workstation {}
+editor {}
+runner {}
+encoder {}
+indexer {}
+cpu {}
+export_job {}
+search_job {}
+
+@start <spawn> { (+ editor, - runner); }
+@export <spawn> { (+ runner, - encoder); }
+@search <spawn> { (+ runner, - indexer); }
+
+@video <sample> {
+    cpu_ms 920; wall_ms 1000;
+    (+ encoder, + cpu, - export_job);
+}
+@catalog <sample> {
+    cpu_ms 1350; wall_ms 1000;
+    (+ indexer, + cpu, - search_job);
+}
+@indexed <progress> { (+ catalog); }
