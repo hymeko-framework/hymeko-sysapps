@@ -1,0 +1,64 @@
+#pattern-lab, .sample-strip {
+    --ice: #83e3f2;
+    --frost: #a7bacb;
+    --panel: #0d1926;
+    color: #e4eff7;
+    font: 15px/1.5 system-ui, sans-serif;
+    margin: 20px 0;
+}
+.sample-strip { display: grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); gap: 12px; }
+.sample-strip > div, #pattern-lab {
+    background: var(--panel);
+    border: 1px solid #33495f;
+    border-radius: 6px;
+    padding: 18px;
+}
+.sample-strip > div { display: grid; border-top: 3px solid #e8ab57; }
+.sample-strip > div + div { border-color: #33495f; border-top-color: #68d5bd; }
+.sample-strip small, #pattern-lab label {
+    display: block;
+    font-size: 12px;
+    text-transform: uppercase;
+    color: var(--ice);
+    letter-spacing: 0.1em;
+    font-weight: 650;
+}
+.sample-strip strong { font: 600 24px/1.6 ui-monospace, monospace; }
+.sample-strip span, #lab-status { color: var(--frost); }
+#pattern-lab .lab-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+#pattern-lab button, #pattern-lab select {
+    border: 1px solid #476982;
+    border-radius: 4px;
+    padding: 8px 12px;
+    color: #f0f8ff;
+    background: #193044;
+    font: inherit;
+    max-width: 100%;
+    cursor: pointer;
+}
+#pattern-lab #run-lab { background: var(--ice); color: #0b1c2b; font-weight: bold; }
+#pattern-lab button:hover { filter: brightness(1.15); }
+#pattern-lab button:disabled { opacity: 0.6; cursor: wait; }
+#pattern-lab > label { margin: 18px 0 6px; }
+#pattern-lab textarea, #pattern-lab pre {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0 0 14px;
+    padding: 12px;
+    font: 14px/1.5 ui-monospace, Consolas, monospace;
+    border: 1px solid #324c61;
+    border-radius: 3px;
+    color: #e3f0ff;
+    background: #060f18;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    resize: vertical;
+}
+#pattern-lab pre { margin: 14px 0 0; color: #8fe6bd; max-height: 340px; overflow: auto; }
+#pattern-lab pre[data-error] { color: #ffc696; }
+#pattern-lab :focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
+@media (max-width: 540px) {
+    #pattern-lab { padding: 12px; }
+    #pattern-lab textarea { font-size: 16px; }
+}

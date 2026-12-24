@@ -1,0 +1,42 @@
+name: Check the SysApps book
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test native queries
+        run: |
+          cargo fmt --all --check
+          cargo test --locked
+      - name: Install checked book tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/tools"
+          curl -fsSL --retry 3 https://github.com/rust-lang/mdBook/releases/download/v0.5.4/mdbook-v0.5.4-x86_64-unknown-linux-gnu.tar.gz -o "$RUNNER_TEMP/book.tgz"
+          echo "3f28de05dafca9d0f2eab99c662116b0e37b89b1d96a08f8f430b9eeae958cd7  $RUNNER_TEMP/book.tgz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/book.tgz" -C "$RUNNER_TEMP/tools" mdbook
+          curl -fsSL --retry 3 https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.127/wasm-bindgen-0.2.127-x86_64-unknown-linux-musl.tar.gz -o "$RUNNER_TEMP/bindgen.tgz"
+          echo "61d4a7dc85acfa0d2354ccc0b8361928c7e52a746d17f28ebaa795ed3dc1614a  $RUNNER_TEMP/bindgen.tgz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/bindgen.tgz" -C "$RUNNER_TEMP/tools" --strip-components=1 wasm-bindgen-0.2.127-x86_64-unknown-linux-musl/wasm-bindgen
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+      - name: Build and verify the interactive edition
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo build --locked --target wasm32-unknown-unknown --lib --release
+          wasm-bindgen --target web --out-dir book/src/pkg --out-name sysapps --no-typescript target/wasm32-unknown-unknown/release/hymeko_sysapps.wasm
+          mdbook build book
+          node tests/wasm.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sysapps-book
+          path: site
+          if-no-files-found: error

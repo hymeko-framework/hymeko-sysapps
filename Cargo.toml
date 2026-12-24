@@ -1,0 +1,21 @@
+[package]
+name = "hymeko-sysapps"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Executable examples for the HyMeKo SysApps book"
+repository = "https://github.com/hymeko-framework/hymeko-sysapps"
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+hymeko_core = { git = "https://github.com/hymeko-framework/core.git", branch = "main" }
+hymeko_query = { git = "https://github.com/hymeko-framework/transformation.git", branch = "main", default-features = false }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.127"
+
+[profile.release]
+opt-level = "s"
+strip = "debuginfo"
